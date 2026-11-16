@@ -1,0 +1,28 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Secrets (clés API, token WhatsApp)
+.env
+
+# Données : trop lourdes pour Git, retéléchargeables avec scripts/download_data.py
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+# Les partitions de test figées, elles, SONT commitées
+!data/splits/
+
+# Expériences et résultats générés
+mlruns/
+reports/figures/*
+!reports/figures/.gitkeep
+
+# Systèmes
+.DS_Store
+Thumbs.db
+.vscode/
+*.egg-info/
+.pytest_cache/

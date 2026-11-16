@@ -1,0 +1,32 @@
+# Semaines 3-7 : à installer plus tard, quand vous en aurez besoin
+# (paquets lourds : torch fait plusieurs Go)
+# Installer avec : pip install -r requirements-later.txt
+
+# OCR et extraction (Étudiant A)
+torch>=2.3
+transformers>=4.44
+paddleocr>=2.8
+paddlepaddle>=2.6
+pytesseract>=0.3
+imagehash>=4.3
+
+# IA explicable
+shap>=0.45
+
+# Base de données et API (Étudiant B)
+sqlalchemy>=2.0
+psycopg[binary]>=3.1
+pgvector>=0.3
+fastapi>=0.111
+uvicorn>=0.30
+python-multipart>=0.0.9
+streamlit>=1.36
+
+# RAG et agent
+sentence-transformers>=3.0
+rank-bm25>=0.2
+langchain>=0.2
+langgraph>=0.2
+
+# MLOps
+mlflow>=2.14
