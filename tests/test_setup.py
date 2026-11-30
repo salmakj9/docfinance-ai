@@ -18,6 +18,19 @@ def test_project_package():
     assert (ROOT / "pyproject.toml").exists()
 
 
+def test_case_duplicates_are_detected_and_merged():
+    import pandas as pd
+
+    from docfinance.data.amurd import CATEGORY_MERGES, clean_labels, find_case_duplicates
+
+    labels = pd.Series(["Chips & Crackers", "Chips & crackers", "Water", "Tea and Coffee"])
+    assert find_case_duplicates(labels) == {"chips & crackers": ["Chips & Crackers", "Chips & crackers"]}
+    cleaned = clean_labels(labels)
+    assert set(cleaned) == {"Chips & Crackers", "Water", "Tea, Coffee & Hot Drinks"}
+    # une catégorie cible ne doit jamais être elle-même fusionnée ailleurs
+    assert not set(CATEGORY_MERGES.values()) & set(CATEGORY_MERGES)
+
+
 def test_category_baseline_runs_on_tiny_data():
     from docfinance.models.category_baseline import build_model
 

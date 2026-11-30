@@ -3,32 +3,20 @@
 TF-IDF sur des n-grammes de caractères (robuste à l'arabe, à l'anglais et aux fautes d'OCR)
 + régression logistique. C'est la référence que les autres modèles devront battre.
 
-    python -m docfinance.models.category_baseline
+    python -m docfinance.models.category_baseline              # catégories nettoyées
+    python -m docfinance.models.category_baseline --compare    # avant / après nettoyage
 """
 
+import argparse
 import json
 
-import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, classification_report, f1_score
 from sklearn.pipeline import make_pipeline
 
-from docfinance.paths import AMURD_DIR, PROCESSED
-
-
-def load_amurd() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Charge AMuRD en écartant les articles sans catégorie (quelques lignes du fichier officiel)."""
-    frames = []
-    for name in ("train_val.csv", "test.csv"):
-        df = pd.read_csv(AMURD_DIR / name)
-        dropped = df["class"].isna().sum()
-        if dropped:
-            print(f"{name} : {dropped} articles sans catégorie écartés")
-        df = df.dropna(subset=["class"]).reset_index(drop=True)
-        df["Item_Name"] = df["Item_Name"].fillna("").astype(str)
-        frames.append(df)
-    return frames[0], frames[1]
+from docfinance.data.amurd import load_amurd
+from docfinance.paths import PROCESSED
 
 
 def build_model():
@@ -38,26 +26,39 @@ def build_model():
     )
 
 
-def main() -> None:
-    train, test = load_amurd()
+def evaluate(merge_categories: bool, report: bool = False) -> dict:
+    train, test = load_amurd(merge_categories=merge_categories)
     model = build_model()
     model.fit(train["Item_Name"], train["class"])
     pred = model.predict(test["Item_Name"])
-
-    results = {
-        "model": "tfidf_char_2-4 + logistic_regression (class_weight=balanced)",
+    if report:
+        print(classification_report(test["class"], pred, zero_division=0))
+    return {
+        "categories": "nettoyées" if merge_categories else "brutes",
+        "n_classes_train": int(train["class"].nunique()),
+        "n_classes_test": int(test["class"].nunique()),
         "n_train": len(train),
         "n_test": len(test),
         "accuracy": round(accuracy_score(test["class"], pred), 4),
         "macro_f1": round(f1_score(test["class"], pred, average="macro"), 4),
         "weighted_f1": round(f1_score(test["class"], pred, average="weighted"), 4),
     }
-    print(json.dumps(results, indent=2))
-    print(classification_report(test["class"], pred, zero_division=0))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--compare", action="store_true", help="compare catégories brutes et nettoyées")
+    args = parser.parse_args()
+
+    runs = [False, True] if args.compare else [True]
+    results = [evaluate(merge, report=not args.compare) for merge in runs]
+    for r in results:
+        r["model"] = "tfidf_char_2-4 + logistic_regression (class_weight=balanced)"
+        print(json.dumps(r, ensure_ascii=False, indent=2))
 
     PROCESSED.mkdir(parents=True, exist_ok=True)
     out = PROCESSED / "category_baseline_results.json"
-    out.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Résultats écrits dans {out}")
 
 
