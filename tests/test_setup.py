@@ -47,6 +47,24 @@ def test_unknown_ocr_engine():
         get_engine("inconnu")
 
 
+def test_rule_extraction_on_a_simple_receipt():
+    from docfinance.extraction.rules import digits, extract
+
+    def seg(text, x, y):
+        return {"text": text, "box": [x, y, 80, 20], "conf": 0.9}
+
+    lines = [seg("1 EGG TART", 10, 100), seg("13,000", 300, 101),
+             seg("Net Total", 10, 140), seg("13,000", 300, 141),
+             seg("1Total", 10, 180), seg("14.300", 300, 182),      # OCR déformé + vrai total
+             seg("Tunai", 10, 220), seg(".20.000", 300, 219),
+             seg("Kembalian", 10, 260), seg("5,700", 300, 262)]
+    result = {k: digits(v) for k, v in extract(lines).items()}
+    assert result["total_price"] == "14300"      # le total le plus bas l'emporte
+    assert result["cashprice"] == "20000"
+    assert result["changeprice"] == "5700"
+    assert result["tax_price"] is None
+
+
 def test_category_baseline_runs_on_tiny_data():
     from docfinance.models.category_baseline import build_model
 
