@@ -31,6 +31,22 @@ def test_case_duplicates_are_detected_and_merged():
     assert not set(CATEGORY_MERGES.values()) & set(CATEGORY_MERGES)
 
 
+def test_ocr_metrics():
+    from docfinance.eval.ocr_eval import edit_distance, recall
+
+    assert edit_distance("total", "tota1") == 1
+    assert edit_distance("", "abc") == 3
+    assert recall(["total", "25.000", "25.000"], ["total", "25.000"]) == 2 / 3
+    assert recall([], ["x"]) is None
+
+
+def test_unknown_ocr_engine():
+    from docfinance.ocr import get_engine
+
+    with pytest.raises(ValueError):
+        get_engine("inconnu")
+
+
 def test_category_baseline_runs_on_tiny_data():
     from docfinance.models.category_baseline import build_model
 

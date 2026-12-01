@@ -5,9 +5,6 @@
 # OCR et extraction (Étudiant A)
 torch>=2.3
 transformers>=4.44
-paddleocr>=2.8
-paddlepaddle>=2.6
-pytesseract>=0.3
 imagehash>=4.3
 
 # IA explicable

@@ -20,6 +20,10 @@ xgboost>=2.0
 pillow>=10.0
 opencv-python-headless>=4.9
 
+# OCR (semaine 2)
+pytesseract>=0.3
+rapidocr_onnxruntime>=1.2
+
 # Notebooks
 jupyter>=1.0
 ipykernel>=6.29
