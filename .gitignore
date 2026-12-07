@@ -26,3 +26,7 @@ Thumbs.db
 .vscode/
 *.egg-info/
 .pytest_cache/
+
+# Base de données et modèles entraînés (régénérables par les scripts)
+/data/*.db
+/models/

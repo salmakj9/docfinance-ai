@@ -15,3 +15,7 @@ CORU_DIR = RAW / "coru"
 SROIE_DIR = RAW / "sroie"
 
 TEST_IDS_FILE = SPLITS / "test_ids.json"
+
+MODELS_DIR = ROOT / "models"
+CATEGORY_MODEL = MODELS_DIR / "category_logreg.joblib"
+DB_PATH = DATA / "docfinance.db"

@@ -65,6 +65,39 @@ def test_rule_extraction_on_a_simple_receipt():
     assert result["tax_price"] is None
 
 
+def test_parse_amount():
+    from docfinance.db.store import parse_amount
+
+    assert parse_amount("45,500") == 45500
+    assert parse_amount("Rp.56.000") == 56000
+    assert parse_amount("12,50") == 12.5
+    assert parse_amount("-Rp34,363") == -34363
+    assert parse_amount("TOTAL") is None
+    assert parse_amount(None) is None
+
+
+def test_database_roundtrip_and_checks():
+    from docfinance.db.store import (check_receipt, connect, insert_receipt, receipt_detail,
+                                     receipts_to_review, spend_by_category, total_spent)
+
+    con = connect(":memory:")
+    for ref, total, cash, change in [("r1", 20000, 50000, 30000), ("r2", 45500, 100000, 45500)]:
+        status, reason = check_receipt(total, None, None, cash, change)
+        rid = insert_receipt(con, {"source": "test", "source_ref": ref, "total": total, "cash": cash,
+                                   "change": change, "extraction_method": "rules_v1",
+                                   "items_source": "annotation", "check_status": status,
+                                   "check_reason": reason},
+                             [{"name": "ICED TEA", "price": total, "category": "Drinks"}])
+    assert total_spent(con) == {"receipts": 2, "total": 65500}
+    assert [r["source_ref"] for r in receipts_to_review(con)] == ["r2"]   # 100000 - 45500 != 45500
+    assert spend_by_category(con)[0] == {"category": "Drinks", "items": 2, "amount": 65500}
+    assert receipt_detail(con, rid)["items"][0]["name"] == "ICED TEA"
+    # réinsérer le même reçu le remplace au lieu de le dupliquer
+    insert_receipt(con, {"source": "test", "source_ref": "r1", "total": 1, "extraction_method": "x",
+                         "items_source": "annotation", "check_status": "ok"}, [])
+    assert total_spent(con)["receipts"] == 2
+
+
 def test_category_baseline_runs_on_tiny_data():
     from docfinance.models.category_baseline import build_model
 
