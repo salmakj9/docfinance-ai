@@ -30,3 +30,7 @@ Thumbs.db
 # Base de données et modèles entraînés (régénérables par les scripts)
 /data/*.db
 /models/
+
+# Journaux d exécution
+/logs/
+/Lancer_DocFinance.command

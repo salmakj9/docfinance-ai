@@ -25,8 +25,9 @@ def connect(path: Path | str = DB_PATH) -> sqlite3.Connection:
 
 def parse_amount(text: str | None) -> float | None:
     """Montant lu -> nombre. Les montants CORD sont en roupies sans décimales :
-    '45,500', '45.500' et 'Rp.45.500' valent tous 45500. Deux chiffres après le dernier
-    séparateur sont traités comme des centimes ('12,50' -> 12.5)."""
+    '45,500', '45.500' et 'Rp.45.500' valent tous 45500. Un ou deux chiffres après le dernier
+    séparateur sont des décimales ('12,50' -> 12.5, '721.0' -> 721) ; trois chiffres sont
+    un séparateur de milliers."""
     if not text:
         return None
     t = text.strip().upper().replace("RP", "").strip(" .:?*")
@@ -34,7 +35,7 @@ def parse_amount(text: str | None) -> float | None:
     t = re.sub(r"[^\d.,]", "", t)
     if not re.search(r"\d", t):
         return None
-    m = re.match(r"^(.*?)[.,](\d{2})$", t)
+    m = re.match(r"^(.*?)[.,](\d{1,2})$", t)
     if m and re.sub(r"\D", "", m.group(1)):
         value = float(re.sub(r"\D", "", m.group(1)) + "." + m.group(2))
     else:

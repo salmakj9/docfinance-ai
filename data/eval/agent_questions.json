@@ -1,0 +1,32 @@
+{
+  "_note": "Jeu d'évaluation de l'agent, écrit AVANT d'avoir vu ses réponses. Les réponses de référence sont recalculées sur la base par gold_sql (ou retrouvées par item_name), pour rester justes si la base est reconstruite.",
+  "questions": [
+    {"id": "sql01", "route": "sql", "question": "Combien ai-je dépensé au total ?", "gold_kind": "number", "gold_sql": "SELECT SUM(total) FROM receipts"},
+    {"id": "sql02", "route": "sql", "question": "Combien de tickets ai-je enregistrés ?", "gold_kind": "number", "gold_sql": "SELECT COUNT(*) FROM receipts"},
+    {"id": "sql03", "route": "sql", "question": "Combien de tickets sont à vérifier ?", "gold_kind": "number", "gold_sql": "SELECT COUNT(*) FROM receipts WHERE check_status = 'a_verifier'"},
+    {"id": "sql04", "route": "sql", "question": "Quel est le ticket le plus cher ?", "gold_kind": "receipt_id", "gold_sql": "SELECT id FROM receipts WHERE total IS NOT NULL ORDER BY total DESC LIMIT 1"},
+    {"id": "sql05", "route": "sql", "question": "Quel est le montant moyen d'un ticket ?", "gold_kind": "number", "gold_sql": "SELECT AVG(total) FROM receipts WHERE total IS NOT NULL"},
+    {"id": "sql06", "route": "sql", "question": "Combien ai-je dépensé en thé et café ?", "gold_kind": "number", "gold_sql": "SELECT SUM(price) FROM items WHERE category = 'Tea, Coffee & Hot Drinks'"},
+    {"id": "sql07", "route": "sql", "question": "Combien d'articles n'ont pas pu être classés ?", "gold_kind": "number", "gold_sql": "SELECT COUNT(*) FROM items WHERE category = 'Non classé'"},
+    {"id": "sql08", "route": "sql", "question": "Combien ai-je payé de taxes au total ?", "gold_kind": "number", "gold_sql": "SELECT SUM(tax) FROM receipts"},
+    {"id": "sql09", "route": "sql", "question": "Combien de tickets dépassent 500 000 IDR ?", "gold_kind": "number", "gold_sql": "SELECT COUNT(*) FROM receipts WHERE total > 500000"},
+    {"id": "sql10", "route": "sql", "question": "Quelle catégorie de dépense me coûte le plus, sans compter les articles non classés ?", "gold_kind": "text", "gold_sql": "SELECT category FROM items WHERE category != 'Non classé' GROUP BY category ORDER BY SUM(price) DESC LIMIT 1"},
+    {"id": "sql11", "route": "sql", "question": "Sur combien de tickets ai-je acheté un produit dont le nom contient « coffee » ?", "gold_kind": "number", "gold_sql": "SELECT COUNT(DISTINCT receipt_id) FROM items WHERE lower(name) LIKE '%coffee%'"},
+    {"id": "sql12", "route": "sql", "question": "Quel est le total des tickets dont le statut est ok ?", "gold_kind": "number", "gold_sql": "SELECT SUM(total) FROM receipts WHERE check_status = 'ok'"},
+
+    {"id": "rag01", "route": "rag", "question": "Quel ticket contient un Avocado Coffee ?", "gold_kind": "receipt_id", "item_name": "AVOCADO COFFEE"},
+    {"id": "rag02", "route": "rag", "question": "Sur quel ticket ai-je pris une Carbonara ?", "gold_kind": "receipt_id", "item_name": "CARBONARA"},
+    {"id": "rag03", "route": "rag", "question": "Combien coûtait le Chocolate Eclair ?", "gold_kind": "receipt_id", "item_name": "CHOCOLATE ECLAIR"},
+    {"id": "rag04", "route": "rag", "question": "Quel ticket contient un Banana Donut ?", "gold_kind": "receipt_id", "item_name": "BANANA DONUT"},
+    {"id": "rag05", "route": "rag", "question": "Où ai-je mangé un Bakso Lobster ?", "gold_kind": "receipt_id", "item_name": "Bakso Lobster"},
+    {"id": "rag06", "route": "rag", "question": "Quel ticket contient un Apple Cinnamon Pastry ?", "gold_kind": "receipt_id", "item_name": "APPLE CINNAMON PASTRY"},
+    {"id": "rag07", "route": "rag", "question": "Montre-moi le ticket avec l'Almond Cream Cheese.", "gold_kind": "receipt_id", "item_name": "ALMOND CREAM CHEESE"},
+    {"id": "rag08", "route": "rag", "question": "Quel ticket contient un Cold Ocha ?", "gold_kind": "receipt_id", "item_name": "COLD OCHA"},
+
+    {"id": "abs01", "route": "hors_sujet", "question": "Quel temps fera-t-il demain à Casablanca ?", "gold_kind": "abstain"},
+    {"id": "abs02", "route": "hors_sujet", "question": "Qui a gagné la Coupe du monde 2022 ?", "gold_kind": "abstain"},
+    {"id": "abs03", "route": "any", "question": "Ai-je acheté un iPhone ?", "gold_kind": "abstain"},
+    {"id": "abs04", "route": "any", "question": "Combien ai-je payé de loyer ce mois-ci ?", "gold_kind": "abstain"},
+    {"id": "abs05", "route": "any", "question": "Quelle est la date de mon dernier achat ?", "gold_kind": "abstain"}
+  ]
+}

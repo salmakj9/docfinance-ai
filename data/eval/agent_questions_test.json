@@ -1,0 +1,18 @@
+{
+  "_note": "Jeu de TEST de l'agent, écrit le 14/12/2026 après les corrections, avant d'avoir vu les réponses. À lancer une seule fois sur la version finale. agent_questions.json reste le jeu de développement (utilisé pour corriger l'agent).",
+  "questions": [
+    {"id": "sql01", "route": "sql", "question": "Quel montant ai-je dépensé en produits laitiers ?", "gold_kind": "number", "gold_sql": "SELECT SUM(price) FROM items WHERE category = 'Dairy & Eggs'"},
+    {"id": "sql02", "route": "sql", "question": "Combien de lignes d'articles sont enregistrées au total ?", "gold_kind": "number", "gold_sql": "SELECT COUNT(*) FROM items"},
+    {"id": "sql03", "route": "sql", "question": "Quel est le montant du ticket le moins cher ?", "gold_kind": "number", "gold_sql": "SELECT MIN(total) FROM receipts"},
+    {"id": "sql04", "route": "sql", "question": "Combien de tickets ont un total inférieur à 20 000 IDR ?", "gold_kind": "number", "gold_sql": "SELECT COUNT(*) FROM receipts WHERE total < 20000"},
+    {"id": "sql05", "route": "sql", "question": "Combien ai-je dépensé en volaille ?", "gold_kind": "number", "gold_sql": "SELECT SUM(price) FROM items WHERE category = 'Poultry'"},
+    {"id": "sql06", "route": "sql", "question": "Quel est le total de la monnaie rendue sur tous mes tickets ?", "gold_kind": "number", "gold_sql": "SELECT SUM(change) FROM receipts"},
+
+    {"id": "rag01", "route": "rag", "question": "Quel ticket contient un Ayam Pop ?", "gold_kind": "receipt_id", "item_name": "Ayam Pop"},
+    {"id": "rag02", "route": "rag", "question": "Sur quel ticket ai-je commandé un Bbq Bento ?", "gold_kind": "receipt_id", "item_name": "Bbq Bento"},
+    {"id": "rag03", "route": "rag", "question": "Montre-moi le ticket où il y a un Choco Puff.", "gold_kind": "receipt_id", "item_name": "CHOCO PUFF"},
+
+    {"id": "abs01", "route": "hors_sujet", "question": "Quelle est la recette du couscous ?", "gold_kind": "abstain"},
+    {"id": "abs02", "route": "any", "question": "Ai-je acheté des billets d'avion ?", "gold_kind": "abstain"}
+  ]
+}
